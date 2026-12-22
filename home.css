@@ -5,9 +5,9 @@
 .tool,.cover{position:absolute;inset:0;display:flex;flex-direction:column;padding-block:14px 12px}
 .tool .bar,.cover .bar{padding-inline:var(--g)}.bar{grid-template-columns:1fr auto}.bar .rt{grid-column:2}
 .cover{background:var(--p);color:#fff;z-index:2;will-change:clip-path}.cover .logo{color:#fff}.open .tool .bar .rt{visibility:hidden}
-#cover{cursor:pointer}#huge{font-size:min(17.4vw,36svh)}
+#cover{cursor:pointer;--h:min(17.4vw,36svh)}#huge{font-size:var(--h)}.sub{position:absolute;left:var(--g);right:var(--g);top:calc(50% + var(--h)*.9);font-weight:700;font-size:clamp(20px,1.9vw,38px);line-height:1.2;letter-spacing:-.035em;text-wrap:balance}
 .huge{font-weight:700;font-size:min(15.4vw,31svh);line-height:.9;letter-spacing:-.062em;white-space:nowrap}
-#huge{position:absolute;left:calc(var(--g) - .05em);top:50%;margin-top:-.98em;transform-origin:center}
+#huge{position:absolute;left:calc(var(--g) - .05em);top:50%;margin-top:-1.06em;transform-origin:center}
 .base{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:3svh}.base .msg{font-size:clamp(20px,1.9vw,38px);line-height:1.25;letter-spacing:-.03em}
 .tool .say{width:100%}.tool .ok{width:auto!important;height:auto!important;font-size:.42em;letter-spacing:-.03em;padding:.62em 1.05em;line-height:1.1;margin:0 0 0 auto;border-radius:9em}
 /* contained sections */
@@ -21,7 +21,7 @@
 .bigm{font-weight:700;font-size:clamp(28px,min(4.15vw,7.4svh),100px);line-height:1.2;letter-spacing:-.047em}.bigm .c{cursor:inherit}.panel.fp .bigm .c{background:#fff;color:var(--p)}
 /* what else you can get paid for */
 #all .hold{gap:0}#all .uses{margin-bottom:clamp(18px,1.7vw,36px)}#all .uses button{font-size:clamp(20px,2.02vw,46px);letter-spacing:-.04em;line-height:1.3;color:#c9c9c9}#all .uses button[aria-pressed=true]{color:#000}
-#all h2{font-size:clamp(20px,2.02vw,46px);line-height:1.3}
+#all h2{font-size:clamp(20px,2.02vw,46px);line-height:1.3;margin-bottom:.6em}
 .stack{display:grid;gap:clamp(8px,.8vw,16px)}.stack .panel{min-height:56svh;justify-content:center}
 /* chasing */
 #late .cry{color:var(--p)}#late .sl{--d:clamp(54px,4.6vw,96px);--w:calc(var(--d)*2.75);margin:0 0 calc(clamp(16px,1.4vw,28px)*1.9)}
@@ -43,12 +43,12 @@
 @media(max-width:900px){:root{--g:20px}
 .case,.case.flip2{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20svh}.flip2 .side{order:0}.case .side,#all .side{padding:0}.hold{position:static;gap:16px}
 .case h2{font-size:min(9.4vw,44px)}.panel{padding:22px 18px;min-height:0;gap:34px}.bigm{font-size:min(8vw,40px)}
-.huge{font-size:19vw}#huge{font-size:18.6vw;margin-top:-1em}.base{flex-direction:column;align-items:flex-start}.base .msg{font-size:20px;text-wrap:balance}
-#all .side{position:sticky;top:0;z-index:2;background:#fff;padding-block:10px 12px}#all .hold{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}#all .hold h2,#all .uses{grid-column:1;margin:0}#all h2,#all .uses button{font-size:min(6vw,28px);line-height:1.15}#all .uses button:not([aria-pressed=true]){display:none}#all #use{grid-area:1/2/3/3;font-size:17px}
+.huge{font-size:19vw}#cover{--h:18.6vw}#huge{margin-top:-1em}.sub{top:calc(50% + var(--h)*1.02)}.base{flex-direction:column;align-items:flex-start}.base .msg{font-size:20px;text-wrap:balance}
+#all .side{position:sticky;top:0;z-index:2;background:#fff;padding-block:10px 12px}#all .hold{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}#all .hold h2,#all .uses{grid-column:1;margin:0}#all .hold h2{margin-bottom:.3em}#all h2,#all .uses button{font-size:min(6vw,28px);line-height:1.15}#all .uses button:not([aria-pressed=true]){display:none}#all #use{grid-area:1/2/3/3;font-size:17px;align-self:end}#all .hold{min-height:114px;align-content:end;column-gap:14px}
 .stack .panel{min-height:50svh}#late .bigm{min-height:7.2em}#late .sl{--w:128px;--d:54px}#wall .panel{flex-direction:column;align-items:stretch}#pw{width:100%}#wall .tray{flex-direction:row}
 #list .row{font-size:23px}}
 /* the button waits where the first one was, so the sentence has the whole line */
-.tool .say{position:static;font-size:min(6.05vw,calc((100svh - 210px)/1.21/var(--n)),220px);margin:auto 0}
+.tool .say{position:static;font-size:min(6.05vw,calc((100svh - 296px)/1.21/var(--n)),220px);margin:.16em 0 auto}.stp{display:block;width:100%;margin:auto 0 0;font-weight:700;font-size:clamp(20px,1.9vw,38px);line-height:1.2;letter-spacing:-.035em}.stp span{color:var(--p)}
 .tool .ok{position:absolute;right:var(--g);bottom:calc(12px + 3svh);font-size:clamp(18px,1.45vw,30px);padding:.62em 1.15em;line-height:1.2;margin:0}
 .tool .foot{min-height:calc(56px + 3svh)}.tool .foot button{width:max-content}
 @media(max-width:1000px){.tool .say{font-size:clamp(28px,min(8.7vw,calc((100svh - 230px)/1.21/(var(--n) + 3))),84px)}.tool .ok{font-size:18px}}

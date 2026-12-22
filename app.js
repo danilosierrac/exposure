@@ -110,7 +110,7 @@ $('up').onclick = () => { toTool(); end(missing() || blanks()[0]); };
 const flat=(t,v,on,vb)=>words(t.replace('#v#','{v}'),k=>k==='v'?`<span class="w" style="white-space:normal">${vb}</span>`:on(k)?`<span class="c${on(k)>1?' on':''}" >${esc(v[k])}</span>`:`<span class="w" style="white-space:normal">${esc(v[k])}</span>`);
 // One story: what you typed runs through every section, and until then it is Noor and the hotel
 const story = () => { const typed = s.ex ? {} : s.x, last = owed()[0]?.x || {}, e = ex('owes'); return Object.fromEntries(['who', 'amt', 'what'].map(k => [k, typed[k] || last[k] || e[k]]).map(([k, v]) => [k, tidy(k, v, 'owes')])); };
-const USE = { idea: 'to pitch.', quote: 'what you quoted.', half: 'before you start.', rush: 'for the rush.', more: 'for one more round.', kill: 'for a cancelled job.', use: 'when they use it again.', expo: 'in money.' }, UK = Object.keys(USE); s.pk = UK[0];
+const USE = { idea: 'A pitch', quote: 'A quote', half: 'Half up front', rush: 'A rush job', more: 'One more round', kill: 'A cancelled job', use: 'Using it again', expo: 'An exposure offer' }, UK = Object.keys(USE); s.pk = UK[0];
 $('show').innerHTML = UK.map(k => `<button data-pk="${k}">${USE[k]}</button>`).join('');
 $('stack').innerHTML = UK.map(k => `<div class="panel fp" data-pk="${k}"><p class="bigm"></p></div>`).join('');
 const book = () => { const w = story().who; for (const p of $('stack').children) { const k = p.dataset.pk, t = T[k], v = {}, e = { ...ex(k), who: w }; for (const i in e) v[i] = e[i] && tidy(i, e[i], k); p.firstElementChild.innerHTML = flat('Hey {who}, | ' + t.a.replace(/^You/, 'you'), v, () => 2, t.v); } mark(); };
@@ -185,7 +185,7 @@ const curtain = () => {
   const W = document.documentElement.clientWidth, H = $('cover').offsetHeight, top = $('cover').getBoundingClientRect().y;
   const p = clamp(through($('hero')) / .86), t = soft(p), c = $('cover'), r = $('say').querySelector('.c').getBoundingClientRect(), box = { x: r.x, y: r.y - top, w: r.width, h: r.height };
   c.style.visibility = p >= 1 ? 'hidden' : ''; c.inert = p > .3; document.body.classList.toggle('open', p < 1);
-  shape(c, box, t, W, H); follow($('huge'), box, t, W, H, box.h / $('huge').offsetHeight); $('huge').style.opacity = 1 - clamp((t - .72) / .2);
+  shape(c, box, t, W, H); follow($('huge'), box, t, W, H, box.h / $('huge').offsetHeight); $('huge').style.opacity = 1 - clamp((t - .72) / .2); $('sub').style.opacity = 1 - clamp(p / .14);
   const q = clamp((t - .8) / .2); c.style.backgroundColor = `rgb(255 ${mix(45, 227, q)} ${mix(85, 233, q)})`;
   const f = clamp((through($('fin')) - .08) / .7), g = soft(f), a = $('due2'), k = W < 901 ? .62 : .3, h = a.offsetHeight * k * 1.3, w = a.offsetWidth * k + h * .62, b2 = { x: (W - w) / 2, y: (H - h) / 2, w, h };
   shape($('grow'), b2, 1 - g, W, H); a.style.transform = `translate(-50%,-50%) scale(${mix(k, 1, g)})`; const on = f > .82; a.style.opacity = on ? 0 : 1; $('fin').classList.toggle('done', on);
