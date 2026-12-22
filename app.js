@@ -205,7 +205,7 @@ $('getapp').onclick = async () => { if (!$('how').hidden) return how(0); const t
 document.addEventListener('click', e => { if (!e.target.closest('#get')) how(0); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('how').hidden) { how(0); $('getapp').focus(); } });
 
 // ---------- the money radio. YouTube is only loaded once you press play ----------
-const SONGS = [['KIhaSBYVRNM', 'Bitch Better Have My Money', 'Rihanna'], ['4yNQ7_7I5aE', 'C.R.E.A.M.', 'Wu-Tang Clan'], ['0R8ous7j13o', 'Fuck You Pay Me', 'Killer Mike']], YT = 'https://www.youtube-nocookie.com';
+const SONGS = [['ukW82Ico4U0', 'Bitch Better Have My Money', 'Rihanna'], ['4yNQ7_7I5aE', 'C.R.E.A.M.', 'Wu-Tang Clan'], ['0R8ous7j13o', 'Fuck You Pay Me', 'Killer Mike']], YT = 'https://www.youtube-nocookie.com';
 document.querySelector('.wave').innerHTML = [38, 64, 100, 52, 82, 44, 92, 60, 34].map((v, i) => `<i style="--v:${v / 100};--t:${(.62 + i * 37 % 50 / 100).toFixed(2)}s;--d:-${(i * 53 % 90 / 100).toFixed(2)}s"></i>`).join('');
 // all three names lie on top of each other, so the pill keeps its width
 $('now').innerHTML = SONGS.map(([, t, a]) => `<span><b>${t}</b><small>${a}</small></span>`).join('');
