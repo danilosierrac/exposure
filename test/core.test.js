@@ -25,3 +25,8 @@ test('the data inside adds up', () => {
 });
 test('zip opens', async () => { const f = out + '/year.zip'; fs.writeFileSync(f, Buffer.from(await zip([['ä.txt', new TextEncoder().encode('hallo')], ['b.txt', new Uint8Array(3000)]]).arrayBuffer())); assert.match(execFileSync('unzip', ['-t', f]).toString(), /No errors/); });
 test('every message reads', () => { for (const k in c.T) assert.doesNotMatch(c.plain(k, { ...X, time: 'one year' }), /[{}#|…]/); });
+test('the reminder email and the calendar', () => {
+  const x = { ...X, no: '2026-001', amt: '€1,904', when: '5 January' }; const m = c.nudge(x, 30, 'https://a.b/c'); assert.equal(m.subject, 'Per my last invoice (2026-001)'); assert.match(m.body, /^Hey Hotel Miragem & Söhne,\n\nPer my last invoice\. You still owe me €1,904 for a lobby mural 🎨, since 5 January\.\n\nPay me here:\nhttps:\/\/a\.b\/c\n\nNoor <b>$/); assert.match(c.nudge(x, -3, '').body, /due 5 January\./); assert.match(c.nudge(x, 0, '').body, /due today\./);
+  const k = c.ics('abc', x, new Date(2027, 0, 5), 'https://a.b/' + 'ü'.repeat(200), now); assert.equal(k.n, 6); assert.match(k.text, /DTSTART;VALUE=DATE:20270112\r\n/); assert.equal(k.text.split('BEGIN:VEVENT').length, 7); for (const l of k.text.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l); assert.match(k.text.replace(/\r\n /g, ''), /Pay me here:\\nhttps/); assert.doesNotMatch(k.text.replace(/\r\n/g, ''), /\n/);
+  assert.equal(c.ics('abc', x, new Date(2026, 10, 22), '', now).n, 3); assert.equal(c.ics('abc', x, new Date(2026, 5, 1), '', now), null);
+});

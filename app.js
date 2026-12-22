@@ -1,6 +1,6 @@
 // The app. What you type stays in this browser, see store.js
-import { T, LATE, full, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js';
-import { $, calm, wait, dots, write, enter, rain, toast, edit, fill, end, nope, inApp, install } from '/view.js';
+import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js';
+import { $, calm, wait, dots, write, enter, rain, toast, copy, edit, fill, end, nope, inApp, install } from '/view.js';
 import { db, read, load, save } from '/store.js';
 
 const KA = Object.keys(T), K = KA.slice(0, 5), today = () => iso(new Date());
@@ -135,11 +135,12 @@ const lateness = () => {
 
 $('rem').onclick = () => { if (s.ex) clear(); s.cur = null; s.x.when = say(plus(-Math.max(1, s.late))); s.k = 'late'; draw(); $('up').onclick(); };
 
-// ---------- emails that chase for you. Shown here, switched on in the app ----------
 const owed = () => db.list.filter(i => !i.paid && !i.void && !i.x.c && i.x.k !== 'quote');
-const auto = () => { $('whom').textContent = story().who; };
-fetch('/api/ok').then(r => { if (r.ok && r.headers.get('content-type')?.includes('json')) $('auto').hidden = false; }).catch(() => {});
-$('autogo').onclick = () => { if (db.list.length) location.href = '/app/'; else { $('up').onclick(); toast('Write the invoice first. The reminders start from there.'); } };
+$('paste').onclick = async () => {
+  const d = s.late, o = story(), t = s.ex ? '' : payTo(tidy('dest', s.x.dest || ''))
+  const m = nudge({ ...o, me: (!s.ex && s.x.me) || 'Noor', when: say(plus(-d)) }, d, t ? t.text : '[your PayPal link or IBAN]');
+  if (await copy(m.body)) toast('Copied. Paste it into an email.');
+};
 
 // The poster in three shapes. A story keeps its top and bottom free, because Instagram puts its own buttons there
 // so the stickers move into the free middle as well
@@ -192,8 +193,7 @@ const curtain = () => {
 };
 let rained = 1, tick = 0; const onScroll = () => { tick = 0; curtain(); step(); };
 addEventListener('scroll', () => { tick ||= requestAnimationFrame(onScroll); }, { passive: true });
-let drawn; const retell = () => { const o = story(); book(); lateness(); auto(); $('due2').textContent = o.amt; clearTimeout(drawn); drawn = setTimeout(() => { Object.assign(s.pf, { amt: o.amt, what: o.what, when: say(plus(-30)).split(' ').pop() }); poster(); }, 250); curtain(); };
-$('plan').innerHTML = LATE.slice(1).map(([d, t]) => `<li><span>Day ${d}</span>${t}</li>`).join('');
+let drawn; const retell = () => { const o = story(); book(); lateness(); $('due2').textContent = o.amt; clearTimeout(drawn); drawn = setTimeout(() => { Object.assign(s.pf, { amt: o.amt, what: o.what, when: say(plus(-30)).split(' ').pop() }); poster(); }, 250); curtain(); };
 // The still side is centred on the screen and travels from the top edge of its block to the bottom edge
 { const o = new ResizeObserver(l => l.forEach(({ target: t }) => t.style.setProperty('--h', t.offsetHeight + 'px'))); document.querySelectorAll('.hold').forEach(e => o.observe(e)); }
 // One sticker lands by itself, so it is clear they move

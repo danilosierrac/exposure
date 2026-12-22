@@ -28,8 +28,6 @@
 #late .sl i{width:calc(var(--w)/2 + var(--v)*(100% - var(--w)))}#late .sl b{width:var(--w);border-radius:9em;left:calc(var(--v)*(100% - var(--w)));transform:none;font-size:calc(var(--d)*.36);letter-spacing:-.04em;white-space:nowrap}
 #late .ax{left:calc(var(--w)/2);right:calc(var(--w)/2)}#late .ax em{font-size:clamp(15px,1.3vw,26px)}#late .ax s{height:calc(var(--d)*.2)}#late .ax .five{height:calc(var(--d)*.3)}#late .ax .ten{height:calc(var(--d)*.44)}
 /* the emails */
-#auto .big{font-size:clamp(28px,min(4.15vw,7.4svh),100px);margin:0}#auto .pick,#auto .fp .c.on{background:#fff;color:var(--p)}
-.plan{list-style:none;margin:0;padding:0;font-weight:700;font-size:clamp(17px,min(1.75vw,3.1svh),40px);letter-spacing:-.03em;line-height:1.2}.plan li{display:grid;grid-template-columns:5.2em 1fr;border-top:3px solid #fff;padding:.38em 0}.plan span{color:#000}
 /* the poster */
 #wall .panel{flex-direction:row;align-items:center;justify-content:center;gap:3vw}#pw{width:min(58%,calc(72svh/1.4145))}#wall .tray{flex-direction:column;align-items:flex-start;flex:none}#wall .stk{font-size:clamp(15px,1.25vw,26px)}
 #wall .panel{overflow:visible}.dotz{display:flex;gap:10px}.dotz button{width:44px;height:44px;border-radius:50%;background:var(--p);border:4px solid #fff;outline:3px solid #ddd}.dotz button[data-w="1"]{background:#fff}.dotz button[aria-pressed=true]{outline-color:#000}
@@ -44,18 +42,18 @@
 @media(max-width:1000px){.tool .ok{font-size:.62em;margin:.5em 0 0}}
 @media(max-width:900px){:root{--g:20px}
 .case,.case.flip2{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:20svh}.flip2 .side{order:0}.case .side,#all .side{padding:0}.hold{position:static;gap:16px}
-.case h2{font-size:min(9.4vw,44px)}.panel{padding:22px 18px;min-height:0;gap:34px}.bigm,#auto .big{font-size:min(8vw,40px)}
+.case h2{font-size:min(9.4vw,44px)}.panel{padding:22px 18px;min-height:0;gap:34px}.bigm{font-size:min(8vw,40px)}
 .huge{font-size:19vw}#huge{font-size:18.6vw;margin-top:-1em}.base{flex-direction:column;align-items:flex-start}.base .msg{font-size:20px;text-wrap:balance}
 #all .side{position:sticky;top:0;z-index:2;background:#fff;padding-block:10px 12px}#all .hold{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}#all .hold h2,#all .uses{grid-column:1;margin:0}#all h2,#all .uses button{font-size:min(6vw,28px);line-height:1.15}#all .uses button:not([aria-pressed=true]){display:none}#all #use{grid-area:1/2/3/3;font-size:17px}
 .stack .panel{min-height:50svh}#late .bigm{min-height:7.2em}#late .sl{--w:128px;--d:54px}#wall .panel{flex-direction:column;align-items:stretch}#pw{width:100%}#wall .tray{flex-direction:row}
-#list .row{font-size:23px}.plan li{grid-template-columns:4.4em 1fr}}
+#list .row{font-size:23px}}
 /* the button waits where the first one was, so the sentence has the whole line */
 .tool .say{position:static;font-size:min(6.05vw,calc((100svh - 210px)/1.21/var(--n)),220px);margin:auto 0}
 .tool .ok{position:absolute;right:var(--g);bottom:calc(12px + 3svh);font-size:clamp(18px,1.45vw,30px);padding:.62em 1.15em;line-height:1.2;margin:0}
 .tool .foot{min-height:calc(56px + 3svh)}.tool .foot button{width:max-content}
 @media(max-width:1000px){.tool .say{font-size:clamp(28px,min(8.7vw,calc((100svh - 230px)/1.21/(var(--n) + 3))),84px)}.tool .ok{font-size:18px}}
 @media(max-width:900px){.tool .ok{right:auto;left:var(--g)}.tool .foot{justify-content:flex-end}#base2{align-items:center}
-#auto .big{font-size:min(6.5vw,34px)}#auto .big p:has(.c){flex-direction:row;gap:.22em}#auto .big .c{font-size:1em;margin:0}}
+}
 @media(max-width:900px){#late .bigm{min-height:8.5em}#pw{max-width:480px}}
 .sum .c{white-space:nowrap}.sum{text-wrap:balance}
 #wall .side{justify-self:stretch;width:auto}
@@ -83,3 +81,4 @@
 .howto{position:absolute;right:0;top:calc(100% + 10px);width:min(400px,calc(100vw - 2*var(--g)));background:#000;color:#fff;border-radius:28px;padding:22px 26px 14px;font-size:clamp(20px,1.7vw,28px);line-height:1.2}.howto .lk{color:#fff;font-size:17px;display:inline-flex;align-items:center;min-height:48px}.howto p{text-wrap:balance}
 .tool .bar,.cover .bar{padding-right:calc(var(--g) + clamp(134px,11.2vw,214px) + clamp(18px,2vw,40px))}.sent .get{opacity:0;pointer-events:none;visibility:hidden}
 @media(max-width:600px){.get{--cta:112px}.gb{height:44px;margin-top:4px;font-size:16px}.tool .bar,.cover .bar{padding-right:calc(var(--g) + 126px)}.tool .bar a.lk{display:none}}
+@media(max-width:1200px){body:not(.tl):not(.sent) .toast{bottom:96px}}@media(max-width:600px){body:not(.tl):not(.sent) .toast{bottom:78px}}

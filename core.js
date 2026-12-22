@@ -127,3 +127,13 @@ export const invoice = x => {
 // What an invoice needs and this one still misses. Up to 250 euros the law asks for less
 const ahead = x => ['half', 'idea', 'rush'].includes(x.was || x.k);
 export const missing = x => x.k === 'quote' ? [] : [!x.addr && 'your address', !x.tax && 'your tax number', !x.caddr && num(x.amt) > 250 && 'their address', !x.vat && 'the VAT', !x.done && !ahead(x) && 'the day the work was done', x.vat === 'rc' && !x.ctax && 'their VAT ID'].filter(Boolean);
+// The reminder as an email to paste or send yourself. d = days late, when = the day it was due, pay = where to pay
+export const nudge = ({ who, me, amt, what, when, no }, d, pay) => ({ subject: `${lateWords(Math.max(0, d)).replace(/\.$/, '')}${no ? ` (${no})` : ''}`,
+  body: `Hey ${who},\n\n${lateWords(Math.max(0, d))} You still owe me ${amt} for ${what}, ${d > 0 ? `since ${when}` : `due ${d ? when : 'today'}`}.\n\nPay me here:\n${pay}\n\n${me}` });
+// Six dates for their own calendar, each with the words for that day. Nothing here is sent anywhere
+const line = (k, v) => { const t = `${k}:${v}`, out = []; let l = '', n = 0; for (const c of t) { const b = new TextEncoder().encode(c).length; if (n + b > 73) { out.push(l); l = ' '; n = 1; } l += c; n += b; } return [...out, l].join('\r\n'); }, safe = v => v.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+export const ics = (id, x, due, pay, now = new Date()) => {
+  const day = t => iso(t).replace(/-/g, ''), today = iso(now), at = LATE.slice(1).map(([d]) => [d, new Date(due.getFullYear(), due.getMonth(), due.getDate() + d)]).filter(([, t]) => iso(t) >= today); if (!at.length) return null;
+  const ev = at.flatMap(([d, t]) => { const m = nudge(x, d, pay), next = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); return ['BEGIN:VEVENT', line('UID', `${id}-${d}@exposure.money`), `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day(t)}`, `DTEND;VALUE=DATE:${day(next)}`, 'TRANSP:TRANSPARENT', line('SUMMARY', safe(`Has ${x.who} paid ${x.amt}?`)), line('DESCRIPTION', safe(`If not, send this.\n\n${m.subject}\n\n${m.body}`)), 'BEGIN:VALARM', 'ACTION:DISPLAY', line('DESCRIPTION', safe(`Has ${x.who} paid ${x.amt}?`)), 'TRIGGER:PT10H', 'END:VALARM', 'END:VEVENT']; });
+  return { n: at.length, text: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Exposure//exposure.money//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n') };
+};
