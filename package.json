@@ -1,0 +1,6 @@
+{
+  "name": "exposure",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.js", "try": "node test/local.js" }
+}

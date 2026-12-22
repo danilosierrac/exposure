@@ -1,0 +1,10 @@
+{
+  "name": "exposure",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/r/*", "/pay/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "exposure", "database_id": "PUT-THE-ID-HERE" }],
+  "vars": { "FROM": "reminders@exposure.money", "SITE": "https://exposure.money" },
+  "triggers": { "crons": ["0 9 * * *"] },
+  "observability": { "enabled": false }
+}

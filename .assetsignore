@@ -1,0 +1,11 @@
+.git
+.assetsignore
+.gitignore
+.nojekyll
+CNAME
+README.md
+package.json
+wrangler.jsonc
+server
+test
+node_modules
