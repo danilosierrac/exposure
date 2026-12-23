@@ -48,7 +48,7 @@
 .stack .panel{min-height:50svh}#late .bigm{min-height:7.2em}#late .sl{--w:128px;--d:54px}#wall .panel{flex-direction:column;align-items:stretch}#pw{width:100%}#wall .tray{flex-direction:row}
 #list .row{font-size:23px}}
 /* the button waits where the first one was, so the sentence has the whole line */
-.tool .say{position:static;font-size:min(6.05vw,calc((100svh - 296px)/1.21/var(--n)),220px);margin:.16em 0 auto}.stp{display:block;width:100%;margin:auto 0 0;font-weight:700;font-size:clamp(20px,1.9vw,38px);line-height:1.2;letter-spacing:-.035em}.stp span{color:var(--p)}
+.tool .say{position:static;font-size:min(6.05vw,calc((100svh - max(296px,19vw))/1.21/var(--n)),220px);margin:.16em 0 auto}.stp{display:block;width:100%;margin:auto 0 0;font-weight:700;font-size:clamp(20px,1.9vw,38px);line-height:1.2;letter-spacing:-.035em}.stp span{color:var(--p)}
 .tool .ok{position:absolute;right:var(--g);bottom:calc(12px + 3svh);font-size:clamp(18px,1.45vw,30px);padding:.62em 1.15em;line-height:1.2;margin:0}
 .tool .foot{min-height:calc(56px + 3svh)}.tool .foot button{width:max-content}
 @media(max-width:1000px){.tool .say{font-size:clamp(28px,min(8.7vw,calc((100svh - 230px)/1.21/(var(--n) + 3))),84px)}.tool .ok{font-size:18px}}
@@ -62,7 +62,7 @@
 #pw{width:min(62%,72svh);height:72svh;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center}#pw .poster{width:auto;height:auto;max-width:100%;max-height:100%}
 @media(max-width:900px){#pw{width:100%;max-width:none;height:min(120vw,680px)}}
 /* the money radio: a pill that floats at the bottom right */
-.radio{position:fixed;z-index:30;right:max(18px,1.6vw);bottom:max(18px,1.6vw);display:flex;align-items:center;background:#000;color:#fff;border-radius:9em;transition:opacity .3s;font-size:clamp(15px,1.05vw,19px)}
+.radio{position:fixed;z-index:30;right:var(--g);bottom:max(18px,1.6vw);display:flex;align-items:center;background:#000;color:#fff;border-radius:9em;transition:opacity .3s;font-size:clamp(15px,1.05vw,19px)}
 .radio button{display:flex;align-items:center;height:clamp(60px,4.6vw,80px);color:inherit;border-radius:9em}#play{gap:1em;padding:0 .4em 0 1.5em;text-align:left}#mix{width:clamp(56px,4.4vw,76px);justify-content:center;transition:color .2s}#mix svg{width:26px}#mix:hover,#play:hover b{color:#ff6c88}#mix:active svg{transform:scale(.88)}
 .wave{display:flex;align-items:center;gap:3px;height:30px}.wave i{width:4px;height:100%;border-radius:9em;background:var(--p);transform:scaleY(.14);transition:transform .3s}.on .wave i{animation:wave var(--t) var(--d) ease-in-out infinite alternate}@keyframes wave{from{transform:scaleY(.16)}to{transform:scaleY(var(--v))}}
 #now{display:grid;order:0}.now span{grid-area:1/1;opacity:0;transition:opacity .25s;white-space:nowrap;line-height:1.25}.now .is{opacity:1}.now b,.now small{display:block;letter-spacing:-.025em}.now b{transition:color .2s}.now small{font-size:.92em;font-weight:500;color:#bdbdbd}
@@ -70,7 +70,7 @@
 @media(prefers-reduced-motion:reduce){.on .wave i{animation:none;transform:scaleY(var(--v))}}
 /* a short list makes a short block */
 #list .panel{min-height:0;justify-content:flex-start;gap:clamp(28px,5svh,64px)}
-@media(max-width:600px){.radio{font-size:14px;right:12px;bottom:12px}.radio button{height:54px}#play{gap:.8em;padding-left:1.2em}#mix{width:50px}#mix svg{width:22px}.wave{height:24px}.wave i{width:3px}.wave i:nth-child(n+7){display:none}}
+@media(max-width:600px){.radio{font-size:14px;bottom:12px}.radio button{height:54px}#play{gap:.8em;padding-left:1.2em}#mix{width:50px}#mix svg{width:22px}.wave{height:24px}.wave i{width:3px}.wave i:nth-child(n+7){display:none}}
 @media(min-width:901px){.tool .ok{right:auto;left:var(--g)}}
 /* room for the pill */
 .end{padding-bottom:calc(clamp(60px,4.6vw,80px) + 48px)}
@@ -81,4 +81,4 @@
 .howto{position:absolute;right:0;top:calc(100% + 10px);width:min(400px,calc(100vw - 2*var(--g)));background:#000;color:#fff;border-radius:28px;padding:22px 26px 14px;font-size:clamp(20px,1.7vw,28px);line-height:1.2}.howto .lk{color:#fff;font-size:17px;display:inline-flex;align-items:center;min-height:48px}.howto p{text-wrap:balance}
 .tool .bar,.cover .bar{padding-right:calc(var(--g) + clamp(134px,11.2vw,214px) + clamp(18px,2vw,40px))}.sent .get{opacity:0;pointer-events:none;visibility:hidden}
 @media(max-width:600px){.get{--cta:112px}.gb{height:44px;margin-top:4px;font-size:16px}.tool .bar,.cover .bar{padding-right:calc(var(--g) + 126px)}.tool .bar a.lk{display:none}}
-@media(max-width:1200px){body:not(.tl):not(.sent) .toast{bottom:96px}}@media(max-width:600px){body:not(.tl):not(.sent) .toast{bottom:78px}}
+@media(max-width:1500px){body:not(.tl):not(.sent) .toast{bottom:96px}}@media(max-width:600px){body:not(.tl):not(.sent) .toast{bottom:78px}}

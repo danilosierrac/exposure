@@ -1,5 +1,5 @@
 // Draws a message. Every blank ends its line, so typing never moves another word.
-import { T, esc } from './core.js';
+import { T, esc } from './core.js?v=24fa61926a';
 export const $ = i => document.getElementById(i);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = t => new Promise(r => setTimeout(r, t));
@@ -36,6 +36,24 @@ export const end = e => { e.focus({ preventScroll: true }); const r = getSelecti
 export const nope = (e, why) => { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); if (why) toast(why); end(e); };
 export const mailOk = v => /^[^\s@<>",;:]+@[^\s@<>",;:]+\.[a-z]{2,}$/i.test(v || '');
 document.addEventListener('paste', e => { const t = e.target; if (t.isContentEditable) { e.preventDefault(); const v = e.clipboardData.getData('text'); document.execCommand('insertText', false, t.getAttribute?.('aria-multiline') ? v : v.replace(/\s+/g, ' ')); } });
+
+// What to put in "PayPal or IBAN". Shows beside the blank while it is hovered or in use, and goes once it is right
+export const payHint = (root, done) => {
+  let h = null, e = null, t = 0; const drop = () => { clearTimeout(t); h?.remove(); e?.removeAttribute('aria-describedby'); h = e = null; }, later = () => { clearTimeout(t); t = setTimeout(() => { if (e && document.activeElement !== e && !h?.contains(document.activeElement)) drop(); }, 260); };
+  const open = b => {
+    clearTimeout(t); if (done(b)) return drop(); if (e === b && h?.isConnected) return; drop(); e = b; h = document.createElement('div'); h.className = 'hint'; h.id = 'hint';
+    h.innerHTML = '<p><b>PayPal</b>paypal.me/yourname<a href="https://www.paypal.com/paypalme/" target="_blank" rel="noopener noreferrer"><u>Get your PayPal link</u></a></p><p><b>IBAN</b>DE12 3456 7890 1234 5678 90<small>It’s in your banking app.</small></p>';
+    b.closest('.say').append(h); b.setAttribute('aria-describedby', 'hint'); h.onmousedown = v => v.preventDefault(); h.onclick = v => v.stopPropagation(); h.onpointerenter = () => clearTimeout(t); h.onpointerleave = later; place();
+  };
+  const place = () => {
+    if (!h) return; const r = e.getBoundingClientRect(), o = h.offsetParent.getBoundingClientRect(), w = h.offsetWidth, k = h.offsetHeight, W = document.documentElement.clientWidth, floor = Math.min(innerHeight - 8, ($('radio')?.getBoundingClientRect().top || innerHeight) - 10), edge = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 0, gap = 14;
+    const side = r.right + r.height * .4 + w <= W - Math.max(16, edge), low = r.bottom + gap + k <= floor, x = side ? r.right + r.height * .4 : Math.max(16, Math.min(r.left, W - w - 16)), y = side ? Math.min(r.top + r.height / 2 - k / 2, floor - k) : low ? r.bottom + gap : r.top - gap - k; h.style.left = x - o.left + 'px'; h.style.top = y - o.top + 'px';
+  };
+  const mine = v => { const b = v.target.closest?.('[data-k=dest]'); return b?.isContentEditable ? b : null; };
+  root.addEventListener('focusin', v => { const b = mine(v); if (b) open(b); else if (!h?.contains(v.target)) drop(); }); root.addEventListener('focusout', later);
+  root.addEventListener('pointerover', v => { const b = v.pointerType === 'mouse' && mine(v); if (b) open(b); }); root.addEventListener('pointerout', v => { if (mine(v)) later(); });
+  root.addEventListener('input', v => { const b = mine(v); if (b) open(b); }); addEventListener('keydown', v => { if (v.key === 'Escape') drop(); }); addEventListener('resize', place);
+};
 
 // ---------- getting it as an app ----------
 let ask = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { ask = null; toast(`It is on your ${phone ? 'phone' : 'computer'} now.`); });

@@ -1,6 +1,6 @@
 // The invoice as PDF/A-3. When it is complete, the e-invoice data sits inside it as factur-x.xml
-import { invoice, esc } from './core.js';
-import { xml, ready } from './cii.js';
+import { invoice, esc } from './core.js?v=24fa61926a';
+import { xml, ready } from './cii.js?v=24fa61926a';
 
 export const load = { file: async f => new Uint8Array(await (await fetch(new URL('./fonts/' + f, import.meta.url))).arrayBuffer()) };
 // ---------- fonts: which letter is which drawing, and how wide ----------

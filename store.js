@@ -1,5 +1,5 @@
 // Everything you save lives here, in this browser only. Nothing in this file talks to a server.
-import { clean, valid, iso } from './core.js';
+import { clean, valid, iso } from './core.js?v=24fa61926a';
 const KEY = 'exposure', DAY = /^\d{4}-\d\d-\d\d$/, MINE = { me: 90, dest: 60, addr: 240, tax: 40, vat: 5, lang: 2, mail: 120, mc: 2, top: 1 }, DRAFT = { k: 8, who: 90, me: 90, raw: 30, what: 160, when: 40, time: 60, dest: 60, done: 10, vat: 5, top: 1, lang: 2, step: 1, from: 40 }, txt = (o, spec) => { const r = {}; for (const f in spec) if (typeof o?.[f] === 'string') r[f] = o[f].slice(0, spec[f]); return r; };
 export const parse = raw => {
   const o = typeof raw === 'string' ? JSON.parse(raw) : raw; if (!o || o.app !== 'exposure' || !Array.isArray(o.list)) throw Error('not a backup');

@@ -30,3 +30,7 @@ test('the reminder email and the calendar', () => {
   const k = c.ics('abc', x, new Date(2027, 0, 5), 'https://a.b/' + 'ü'.repeat(200), now); assert.equal(k.n, 6); assert.match(k.text, /DTSTART;VALUE=DATE:20270112\r\n/); assert.equal(k.text.split('BEGIN:VEVENT').length, 7); for (const l of k.text.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l); assert.match(k.text.replace(/\r\n /g, ''), /Pay me here:\\nhttps/); assert.doesNotMatch(k.text.replace(/\r\n/g, ''), /\n/);
   assert.equal(c.ics('abc', x, new Date(2026, 10, 22), '', now).n, 3); assert.equal(c.ics('abc', x, new Date(2026, 5, 1), '', now), null);
 });
+test('every script and style carries the current version', async () => { const { stamp } = await import('./stamp.js'); assert.deepEqual(stamp(false).old, [], 'run `npm run stamp`'); });
+test('everything the pages need works offline', () => {
+  const pub = new URL('../', import.meta.url), sw = fs.readFileSync(new URL('sw.js', pub), 'utf8'), miss = fs.readdirSync(pub).filter(f => /\.(js|css)$/.test(f) && !['sw.js', 'old.js'].includes(f) && !sw.includes(`'/${f}?v=`)); assert.deepEqual(miss, []);
+});

@@ -1,8 +1,8 @@
 // The app: what they owe you, writing an invoice, and one invoice. Everything is saved in this browser, see store.js
-import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js';
-import { $, write, enter, rain, toast, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js';
-import { db, read, parse, load, save, client, newId, number } from '/store.js';
-import { pdf, canPdf, fileName } from '/pdf.js'; import { ready } from '/cii.js';
+import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js?v=24fa61926a';
+import { $, write, enter, rain, toast, payHint, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js?v=24fa61926a';
+import { db, read, parse, load, save, client, newId, number } from '/store.js?v=24fa61926a';
+import { pdf, canPdf, fileName } from '/pdf.js?v=24fa61926a'; import { ready } from '/cii.js?v=24fa61926a';
 
 const today = () => iso(new Date()), year = () => today().slice(0, 4), find = id => db.list.find(i => i.id === id), M = $('m');
 const keep = () => { if (!save()) toast('This browser is not saving your list. Make a backup.'); };
@@ -53,6 +53,7 @@ const sentence = (text, f, b, back = '') => {
 M.addEventListener('input', e => { if (e.target.isContentEditable) { took(e.target); if (e.target.dataset.k === 'who') known(e.target); } });
 M.addEventListener('focusout', e => { if (e.target.isContentEditable && form) neat(e.target); });
 M.addEventListener('focusin', e => { if (e.target.dataset?.k === 'who' && e.target.isContentEditable) known(e.target); else if (!e.target.closest('.menu')) shut(); });
+payHint(M, good);
 M.addEventListener('change', e => { const t = e.target; if (t.tagName !== 'SELECT' && t.type !== 'date') return; if (t.tagName === 'SELECT') grow(t); form?.picked?.(t.dataset.k, t.value); });
 document.addEventListener('keydown', e => {
   const t = e.target; if (e.key === 'Escape') { if ($('menu')) { shut(); $('verb')?.focus(); } else if (!$('them').inert) hide(); }
@@ -184,7 +185,7 @@ const pack_ = async () => {
   const l = db.list.filter(i => i.x.no && i.x.made?.startsWith(year())).sort((a, b) => a.x.no.localeCompare(b.x.no)); if (!l.length) return toast(`There are no invoices from ${year()} yet.`);
   const cell = v => { v = String(v ?? ''); if (/^[=+@\t-]/.test(v) && !/^-?\d[\d,]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, n = v => v.toFixed(2).replace('.', ',');
   const rows = [['Number', 'Date', 'Work done', 'Client', 'For', 'Before VAT', 'VAT %', 'VAT', 'Total', 'Currency', 'Paid on', 'Cancels'], ...l.map(({ x, paid }) => { const v = invoice(x), s = x.c ? -1 : 1; return [x.no, x.made, x.done, x.who, v.what, n(s * v.n.net), v.rate, n(s * v.n.tax), n(s * v.n.total), v.cur, paid, x.c ? x.ref : '']; })];
-  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
+  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js?v=24fa61926a'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
 };
 
 // ---------- which screen ----------

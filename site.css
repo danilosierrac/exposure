@@ -205,3 +205,5 @@ td .c{white-space:pre-wrap;border-radius:18px}td input{font:inherit;color:#fff;b
 @media(max-width:374px){.late{font-size:11.4vw}}
 .fl{display:flex;flex-wrap:wrap;gap:6px 28px}.imp{min-height:calc(100svh - 90px);padding-top:14px}.imp h2{margin-top:clamp(40px,8svh,110px)}.imp .qa .lk{min-height:0;font:inherit;letter-spacing:inherit}
 .priv .qa dd{font-weight:400;font-size:clamp(17px,1.25vw,22px);letter-spacing:-.012em;line-height:1.45;text-wrap:pretty;padding-block:.35em .5em}.priv .qa .lk{display:inline;font-weight:700}
+/* what a PayPal link and an IBAN look like */
+.hint{position:absolute;z-index:32;width:max-content;max-width:calc(100vw - 32px);background:#000;color:#fff;border-radius:26px;padding:20px 26px;display:grid;gap:16px;font-size:clamp(17px,1.3vw,24px);font-weight:700;letter-spacing:-.02em;line-height:1.3;white-space:nowrap;cursor:default}.hint p{margin:0}.hint b{display:block;color:#ff6c88}.hint a,.hint small{display:block;font-size:max(15px,.86em);font-weight:500;color:#bdbdbd}.hint a{color:#fff;padding-block:.3em}.hint a:hover{color:#ff6c88}

@@ -1,7 +1,7 @@
 // The app. What you type stays in this browser, see store.js
-import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js';
-import { $, calm, wait, dots, write, enter, rain, toast, copy, edit, fill, end, nope, inApp, install } from '/view.js';
-import { db, read, load, save } from '/store.js';
+import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=24fa61926a';
+import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=24fa61926a';
+import { db, read, load, save } from '/store.js?v=24fa61926a';
 
 const KA = Object.keys(T), K = KA.slice(0, 5), today = () => iso(new Date());
 const L={who:'Who owes me',amt:'Amount',what:'Work',when:'Date',time:'How long'},P={who:'“client”',amt:'€ amount',what:'the work',when:'date',time:'how long',me:'my name',dest:'PayPal or IBAN',mail:'their email',addr:'Your address',tax:'Your tax number',caddr:'Their address'};
@@ -78,6 +78,7 @@ $('you').onclick = async e => {
 };
 const home = () => { const rem = s.mode === 'rem', ex = s.ex; s.mode = ''; if (rem || ex) { clear(); s.k = 'owes'; draw(); } show(); if (rem) return $('list').scrollIntoView(); const m = missing() || blanks()[0]; if (m) end(m); };
 $('back').onclick = home;
+payHint($('say'), e => s.ex || good(e));
 $('fresh').onclick = () => { clear(); draw(); end(missing() || blanks()[0]); };
 
 // ---------- the list ----------

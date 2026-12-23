@@ -14,6 +14,7 @@ Press **Code**, then **Download ZIP**, and unzip it. With [Node.js](https://node
     npm test
 
 The files here are the site itself, served by GitHub Pages from `master`.
+    npm run stamp   # after every change, before publishing
 
 ## What is kept where
 
