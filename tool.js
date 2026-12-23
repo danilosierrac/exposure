@@ -1,9 +1,9 @@
 // The app: what they owe you, writing an invoice, and one invoice. Everything is saved in this browser, see store.js
-import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, rich, address, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js?v=28a6e27a9b';
-import { $, write, enter, rain, toast, payHint, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js?v=28a6e27a9b';
-import { db, read, parse, load, save, client, newId, number } from '/store.js?v=28a6e27a9b';
-import '/radio.js?v=28a6e27a9b';
-import { pdf, canPdf, fileName } from '/pdf.js?v=28a6e27a9b'; import { ready } from '/cii.js?v=28a6e27a9b';
+import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, rich, address, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js?v=fd4070672a';
+import { $, write, enter, rain, toast, payHint, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js?v=fd4070672a';
+import { db, read, parse, load, save, client, newId, number } from '/store.js?v=fd4070672a';
+import '/radio.js?v=fd4070672a';
+import { pdf, canPdf, fileName } from '/pdf.js?v=fd4070672a'; import { ready } from '/cii.js?v=fd4070672a';
 
 const today = () => iso(new Date()), year = () => today().slice(0, 4), find = id => db.list.find(i => i.id === id), M = $('m');
 const keep = () => { if (!save()) toast('This browser is not saving your list. Make a backup.'); };
@@ -199,7 +199,7 @@ const pack_ = async () => {
   const l = db.list.filter(i => i.x.no && i.x.made?.startsWith(year())).sort((a, b) => a.x.no.localeCompare(b.x.no)); if (!l.length) return toast(`There are no invoices from ${year()} yet.`);
   const cell = v => { v = String(v ?? ''); if (/^[=+@\t-]/.test(v) && !/^-?\d[\d,]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, n = v => v.toFixed(2).replace('.', ',');
   const rows = [['Number', 'Date', 'Work done', 'Client', 'For', 'Before VAT', 'VAT %', 'VAT', 'Total', 'Currency', 'Paid on', 'Cancels'], ...l.map(({ x, paid }) => { const v = invoice(x), s = x.c ? -1 : 1; return [x.no, x.made, x.done, x.who, v.what, n(s * v.n.net), v.rate, n(s * v.n.tax), n(s * v.n.total), v.cur, paid, x.c ? x.ref : '']; })];
-  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js?v=28a6e27a9b'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
+  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js?v=fd4070672a'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
 };
 
 // ---------- which screen ----------

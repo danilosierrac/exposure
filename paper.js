@@ -1,4 +1,4 @@
-import { unpack, invoice, esc } from './core.js?v=28a6e27a9b';
+import { unpack, invoice, esc } from './core.js?v=fd4070672a';
 const x = unpack(location.hash.slice(1)), p = document.getElementById('p');
 if (!x) p.textContent = 'This invoice link is broken.';
 else {

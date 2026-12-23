@@ -1,8 +1,8 @@
 // The app. What you type stays in this browser, see store.js
-import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=28a6e27a9b';
-import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=28a6e27a9b';
-import { db, read, load, save } from '/store.js?v=28a6e27a9b';
-import '/radio.js?v=28a6e27a9b';
+import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=fd4070672a';
+import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=fd4070672a';
+import { db, read, load, save } from '/store.js?v=fd4070672a';
+import '/radio.js?v=fd4070672a';
 
 const KA = Object.keys(T), K = KA.slice(0, 5), today = () => iso(new Date());
 const L={who:'Who owes me',amt:'Amount',what:'Work',when:'Date',time:'How long'},P={who:'“client”',amt:'€ amount',what:'the work',when:'date',time:'how long',me:'my name',dest:'PayPal or IBAN',mail:'their email',addr:'Your address',tax:'Your tax number',caddr:'Their address'};
