@@ -1,7 +1,8 @@
 // The app. What you type stays in this browser, see store.js
-import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=f87816a3c6';
-import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=f87816a3c6';
-import { db, read, load, save } from '/store.js?v=f87816a3c6';
+import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=28a6e27a9b';
+import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=28a6e27a9b';
+import { db, read, load, save } from '/store.js?v=28a6e27a9b';
+import '/radio.js?v=28a6e27a9b';
 
 const KA = Object.keys(T), K = KA.slice(0, 5), today = () => iso(new Date());
 const L={who:'Who owes me',amt:'Amount',what:'Work',when:'Date',time:'How long'},P={who:'“client”',amt:'€ amount',what:'the work',when:'date',time:'how long',me:'my name',dest:'PayPal or IBAN',mail:'their email',addr:'Your address',tax:'Your tax number',caddr:'Their address'};
@@ -9,7 +10,6 @@ const EX={owes:['Hotel Miragem','1600','a lobby mural','14'],half:['Verlag Lindg
 const ex=k=>{const[who,amt,what,when='',time='']=EX[k];return{who,amt,what,when,time}};
 
 // s is what is on screen, db is what is saved. mode: '' writing, 'send' looking at a new message, 'rem' at a reminder
-const radio = { n: 0, on: 0, f: null, bad: 0 };
 const s = { late: 14, st: {}, k: 'owes', x: { me: db.me.me, dest: db.me.dest }, mode: '', cur: null, ex: 0, pk: 'owes', white: 0, shape: 'post', pf: { amt: '€950', what: 'a logo animation', when: 'March' }, a: { mail: '', mine: db.me.mail || '' }, row: null };
 const tidy = (k, v, q = s.k) => tidyAs(k, v, q);
 const words=(t,blank)=>t.trim().split(' ').map(w=>{if(w==='|')return'<br>';const m=w.match(/^\{(\w+)\}(.*)$/);if(m)return`<span class="nb">${blank(m[1])}${m[2]?`<span class="w">${m[2]}</span>`:''}</span>`;return`<span class="w">${esc(w)}</span>`}).join(' ');
@@ -205,28 +205,5 @@ const how = open => { $('how').hidden = !open; $('getapp').setAttribute('aria-ex
 $('getapp').onclick = async () => { if (!$('how').hidden) return how(0); const t = await install(); if (t) { $('how').firstChild.textContent = t; how(1); } };
 document.addEventListener('click', e => { if (!e.target.closest('#get')) how(0); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('how').hidden) { how(0); $('getapp').focus(); } });
 
-// ---------- the money radio. YouTube is only loaded once you press play ----------
-const SONGS = [['ukW82Ico4U0', 'Bitch Better Have My Money', 'Rihanna'], ['4yNQ7_7I5aE', 'C.R.E.A.M.', 'Wu-Tang Clan'], ['0R8ous7j13o', 'Fuck You Pay Me', 'Killer Mike']], YT = 'https://www.youtube-nocookie.com';
-document.querySelector('.wave').innerHTML = [38, 64, 100, 52, 82, 44, 92, 60, 34].map((v, i) => `<i style="--v:${v / 100};--t:${(.62 + i * 37 % 50 / 100).toFixed(2)}s;--d:-${(i * 53 % 90 / 100).toFixed(2)}s"></i>`).join('');
-// all three names lie on top of each other, so the pill keeps its width
-$('now').innerHTML = SONGS.map(([, t, a]) => `<span><b>${t}</b><small>${a}</small></span>`).join('');
-const tell = (func, ...args) => radio.f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), YT);
-const dial = () => { $('radio').classList.toggle('on', !!radio.on); [...$('now').children].forEach((e, i) => e.classList.toggle('is', i === radio.n)); const [, t, a] = SONGS[radio.n]; $('play').setAttribute('aria-label', `${radio.on ? 'Pause' : 'Play'} ${t} by ${a}`); };
-const tune = n => {
-  radio.n = n; radio.on = 1; const id = SONGS[n][0];
-  if (radio.f) tell('loadVideoById', id); else { const f = radio.f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'Money radio'; f.tabIndex = -1; f.src = `${YT}/embed/${id}?enablejsapi=1&autoplay=1&playsinline=1&controls=0&rel=0&origin=${encodeURIComponent(location.origin)}`; f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT); $('tube').append(f); }
-  dial();
-};
-const hush = () => { radio.on = 0; tell('pauseVideo'); dial(); };
-const other = () => (radio.n + 1 + Math.floor(Math.random() * (SONGS.length - 1))) % SONGS.length;
-addEventListener('message', e => {
-  if (e.origin !== YT || e.source !== radio.f?.contentWindow) return; let d; try { d = JSON.parse(e.data); } catch { return; }
-  const st = d.event === 'onStateChange' ? d.info : d.info?.playerState;
-  if (st === 1) { radio.on = 1; radio.bad = 0; dial(); } else if (st === 2 && radio.on && radio.last === 1) { radio.on = 0; dial(); } else if (st === 0 && radio.on && radio.last !== 0) tune(other());
-  if (st !== undefined) radio.last = st;
-  if (d.event === 'onError' && radio.on) { if (++radio.bad < SONGS.length) tune((radio.n + 1) % SONGS.length); else { hush(); toast('YouTube will not play here right now.'); } }
-});
-$('play').onclick = () => { if (radio.on) hush(); else if (radio.f) { radio.on = 1; tell('playVideo'); dial(); } else tune(radio.n); };
-$('mix').onclick = () => tune(other());
-dial(); draw(); rows(); show(); mineToo(); $('poster').onload = () => stick(); told = 1; retell(); stick(); step(); curtain();
+draw(); rows(); show(); mineToo(); $('poster').onload = () => stick(); told = 1; retell(); stick(); step(); curtain();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

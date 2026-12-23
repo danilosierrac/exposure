@@ -85,15 +85,38 @@ export const tidy = (k, v, kind) => {
 const FIELDS = { k: 8, who: 90, me: 90, amt: 30, what: 160, when: 40, time: 60, dest: 60, no: 30, made: 10, done: 40, addr: 240, tax: 40, caddr: 240, ctax: 40, due: 10, was: 8, vat: 5, lang: 2, mail: 120, mc: 2, cc: 2, c: 1, ref: 30, rd: 10 };
 export const clean = o => { const x = {}; for (const f in FIELDS) if (typeof o?.[f] === 'string' && o[f]) x[f] = o[f].slice(0, FIELDS[f]); return x; };
 export const valid = x => Object.hasOwn(T, x.k || '') && !!(x.who && x.me && x.what) && num(x.amt) > 0 && !!payTo(x.dest);
-export const pack = o => {
-  const x = clean(o);
-  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-};
+// The short form: values in a fixed order without their names, what can be worked out left out, then a letter code
+// (common letters take fewer bits). ORDER and FREQ are part of every link already sent, so they can only ever grow at the end of ORDER
+const ORDER = 'k who me amt what due dest when time vat no made done addr tax caddr ctax mc cc lang mail was c ref rd'.split(' '), KS = 'owes half quote late expo more kill use rush idea'.split(' ');
+const FREQ = [['\x00', 100], ['\x01', 8], ['\x02', 2], [' ', 60], ['\n', 12], ...[...'0123456789'].map(c => [c, 55]), ...[...'enirstaholdugmcbfkwpzvyjxq'].map((c, i) => [c, Math.round(75 * .88 ** i) + 3]), ...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => [c, 6]), ...[...'.,-/&@'].map(c => [c, 6]), ...[...'äöüßéè’+:()_#€$£\''].map(c => [c, 2])];
+const CODES = (() => { let q = FREQ.map(([c, w], i) => ({ c, w, i })), n = q.length; while (q.length > 1) { q.sort((a, b) => a.w - b.w || a.i - b.i); const [a, b] = q.splice(0, 2); q.push({ a, b, w: a.w + b.w, i: n++ }); } const m = new Map(), go = (t, s) => t.c === undefined ? (go(t.a, s + '0'), go(t.b, s + '1')) : m.set(t.c, s); go(q[0], ''); return m; })(), BACK = new Map([...CODES].map(([c, b]) => [b, c]));
+const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', sum = t => { let n = 2166136261; for (const c of t) n = Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0; n ^= n >>> 15; return A64[n & 63] + A64[n >>> 6 & 63] + A64[n >>> 12 & 61]; };
+const EPOCH = Date.UTC(2026, 0, 1), dn = v => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''), n = m && (Date.UTC(m[1], m[2] - 1, m[3]) - EPOCH) / 864e5; return n >= 0 ? String(n) : '-' + (v || ''); }, nd = v => v[0] === '-' ? v.slice(1) : v ? new Date(EPOCH + v * 864e5).toISOString().slice(0, 10) : '';
+const CUR = { EUR: '', USD: 'U', GBP: 'G', CHF: 'C' }, flat = v => v.replace(/ /g, ''), dayOf = v => date(v)?.getDate() ? say(date(v)) : '';
+const squash = x => { const y = { ...x };
+  y.k = String(KS.indexOf(x.k)); if (x.was) y.was = String(KS.indexOf(x.was)); y.amt = money(num(x.amt), cur(x.amt)) === x.amt ? CUR[cur(x.amt)] + num(x.amt) : '-' + x.amt;
+  const p = payTo(x.dest); y.dest = p?.text === x.dest ? p.iban || '.' + p.id : '-' + x.dest;
+  if (x.due) y.when = !x.when ? '-' : x.when === dayOf(x.due) ? '' : x.when; for (const f of ['due', 'rd']) y[f] = x[f] ? dn(x[f]) : ''; y.done = !x.done ? '' : x.done === x.made ? '+' : dn(x.done);
+  if (x.no && x.made && x.no === `${x.made.slice(0, 4)}-${String(+x.no.slice(5)).padStart(3, '0')}`) y.no = '+' + +x.no.slice(5); y.made = x.made ? dn(x.made) : ''; y.vat = x.vat === 'small' ? 's' : x.vat || '';
+  if (x.mc === 'DE') y.mc = ''; else y.mc = x.mc || '-'; y.cc = x.cc === x.mc ? '' : x.cc || '-'; return y; };
+const expand = y => { const x = { ...y };
+  x.k = KS[y.k]; x.was = y.was && KS[y.was]; x.amt = y.amt[0] === '-' ? y.amt.slice(1) : money(+y.amt.replace(/^\D/, ''), { U: 'USD', G: 'GBP', C: 'CHF' }[y.amt[0]] || 'EUR');
+  x.dest = y.dest[0] === '-' ? y.dest.slice(1) : payTo(y.dest[0] === '.' ? 'paypal.me/' + y.dest.slice(1) : y.dest).text;
+  for (const f of ['due', 'rd', 'made']) x[f] = nd(y[f]); x.done = y.done === '+' ? x.made : nd(y.done); if (x.due) x.when = y.when === '-' ? '' : y.when || dayOf(x.due);
+  if (y.no[0] === '+') x.no = `${x.made.slice(0, 4)}-${y.no.slice(1).padStart(3, '0')}`; x.vat = y.vat === 's' ? 'small' : y.vat; x.mc = y.mc === '-' ? '' : y.mc || 'DE'; x.cc = y.cc === '-' ? '' : y.cc || x.mc; return clean(x); };
+const shrink = x => { const y = squash(x), t = ORDER.map(f => y[f] || '').join('\x00').replace(/\x00+$/, '') + '\x01'; let b = '', o = ''; for (const c of t) b += CODES.get(c) ?? CODES.get('\x02') + c.codePointAt(0).toString(2).padStart(21, '0');
+  for (let i = 0; i < b.length; i += 6) o += A64[parseInt(b.slice(i, i + 6).padEnd(6, '0'), 2)]; if (/[-_]$/.test(o)) o += 'A'; return '1' + sum(o) + o; };
+const grow = t => { const o = t.slice(4); if (sum(o) !== t.slice(1, 4)) return null; const b = [...o].map(c => A64.indexOf(c).toString(2).padStart(6, '0')).join(''); let s = '', r = '';
+  for (let i = 0; i < b.length; i++) { r += b[i]; const c = BACK.get(r); if (c === undefined) continue; r = ''; if (c === '\x01') { const v = s.split('\x00'); return expand(Object.fromEntries(ORDER.map((f, n) => [f, v[n] || '']))); } if (c === '\x02') { s += String.fromCodePoint(parseInt(b.slice(i + 1, i + 22), 2)); i += 21; } else s += c; } return null; };
+const same = (a, b) => Object.keys({ ...a, ...b }).every(f => a[f] === b[f]);
+const long = x => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// Only short if it comes back exactly as it went in
+export const pack = o => { const x = clean(o); try { const t = shrink(x); if (same(grow(t), x)) return t; } catch {} return long(x); };
 export const unpack = t => {
   try {
     if (t.length > 6000) return null;
-    const x = clean(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));
-    return valid(x) ? x : null;
+    const x = t[0] === '1' ? grow(t) : clean(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))));
+    return x && valid(x) ? x : null;
   } catch { return null; }
 };
 // Links made between 2017 and 2026 were /pay/base64(user:amount)
@@ -136,4 +159,14 @@ export const ics = (id, x, due, pay, now = new Date()) => {
   const day = t => iso(t).replace(/-/g, ''), today = iso(now), at = LATE.slice(1).map(([d]) => [d, new Date(due.getFullYear(), due.getMonth(), due.getDate() + d)]).filter(([, t]) => iso(t) >= today); if (!at.length) return null;
   const ev = at.flatMap(([d, t]) => { const m = nudge(x, d, pay), next = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); return ['BEGIN:VEVENT', line('UID', `${id}-${d}@exposure.money`), `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day(t)}`, `DTEND;VALUE=DATE:${day(next)}`, 'TRANSP:TRANSPARENT', line('SUMMARY', safe(`Has ${x.who} paid ${x.amt}?`)), line('DESCRIPTION', safe(`If not, send this.\n\n${m.subject}\n\n${m.body}`)), 'BEGIN:VALARM', 'ACTION:DISPLAY', line('DESCRIPTION', safe(`Has ${x.who} paid ${x.amt}?`)), 'TRIGGER:PT10H', 'END:VALARM', 'END:VEVENT']; });
   return { n: at.length, text: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Exposure//exposure.money//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n') };
+};
+
+// The same email with the link behind the words, for mail apps that take it
+export const rich = (body, url) => { const t = esc(body).replace(/\n/g, '<br>'), u = esc(url), a = w => `<a href="${u}">${w}</a>`, k = t.replace(new RegExp('(Pay me here|Say yes here):<br>' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), (_, w) => a(w)); return `<div>${k === t ? t.replace(u, () => a('Open it')) : k}</div>`; };
+// A pasted address or email signature: finds the street, the town, the country and a VAT ID
+export const address = text => {
+  const L = String(text).split(/\r?\n/).flatMap(l => l.split(/,|\s[|·•]\s/)).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), town = /^\d{2}-\d{3} \p{L}{2}|^(?:[A-Z]{1,2}-)?\d{4,5}(?: ?[A-Z]{2})? \p{L}{2}|^\d{3} \d{2} \p{L}{2}|\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/u;
+  const n = L.findIndex((l, i) => i && town.test(l)); if (n < 1) return null; const all = [...new Set([...Object.keys(RATES), ...EU, 'US'])], gb = n > 1 && /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(L[n]), r = gb ? { street: L[n - 2], city: `${L[n - 1]} ${L[n]}` } : { street: L[n - 1], city: L[n].replace(/^[A-Z]{1,2}-(?=\d)/, '') };
+  const land = L.slice(n + 1).map(l => all.find(c => ['en', 'de'].some(g => place(c, g).toLowerCase() === l.toLowerCase()))).find(Boolean); if (land) r.land = land;
+  for (const l of L) { const m = l.match(/\b[A-Z]{2} ?(?=[A-Z0-9]*\d)[A-Z0-9][A-Z0-9 .]{6,14}\b/), v = m && m[0].replace(/[ .]/g, ''); if (v && isVatId(v) && (EU.includes(v.slice(0, 2)) || v.startsWith('EL'))) r.ctax = v; } return r;
 };

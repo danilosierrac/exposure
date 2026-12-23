@@ -1,8 +1,9 @@
 // The app: what they owe you, writing an invoice, and one invoice. Everything is saved in this browser, see store.js
-import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js?v=f87816a3c6';
-import { $, write, enter, rain, toast, payHint, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js?v=f87816a3c6';
-import { db, read, parse, load, save, client, newId, number } from '/store.js?v=f87816a3c6';
-import { pdf, canPdf, fileName } from '/pdf.js?v=f87816a3c6'; import { ready } from '/cii.js?v=f87816a3c6';
+import { T, full, plain, lateWords, num, cur, money, iso, plus, say, date, payTo, tidy, pack, rich, address, invoice, missing as lacks, nudge, ics, rate, RATES, EU, place, usual, isVatId, esc } from '/core.js?v=28a6e27a9b';
+import { $, write, enter, rain, toast, payHint, copy, download, edit, fill, end, nope, mailOk, inApp, install, apart } from '/view.js?v=28a6e27a9b';
+import { db, read, parse, load, save, client, newId, number } from '/store.js?v=28a6e27a9b';
+import '/radio.js?v=28a6e27a9b';
+import { pdf, canPdf, fileName } from '/pdf.js?v=28a6e27a9b'; import { ready } from '/cii.js?v=28a6e27a9b';
 
 const today = () => iso(new Date()), year = () => today().slice(0, 4), find = id => db.list.find(i => i.id === id), M = $('m');
 const keep = () => { if (!save()) toast('This browser is not saving your list. Make a backup.'); };
@@ -22,8 +23,8 @@ const word = i => { const d = daysLate(i.x); return i.void ? 'Cancelled' : i.pai
 const row = i => { const q = isQuote(i.x), needs = open(i) && !q && daysLate(i.x) >= 0; return `<li class="it${needs ? ' hot' : ''}" data-id="${i.id}"><a href="#/i/${i.id}"><b>${esc(i.x.who)}</b><span>${word(i)}</span><em class="${i.paid || i.void || i.ok ? 'q' : ''}">${esc(amtOf(i.x))}</em></a>${needs ? act('rem', 'Remind them', 'pill') : open(i) && q ? act('bill', 'They said yes', 'pill') : ''}</li>`; };
 const home = () => {
   const l = db.list.filter(i => !i.x.c), o = l.filter(open), owed = o.filter(i => !isQuote(i.x)).sort((a, b) => dueDay(a.x) - dueDay(b.x)), hot = owed.filter(i => daysLate(i.x) >= 0), cold = [...owed.filter(i => daysLate(i.x) < 0), ...o.filter(i => isQuote(i.x))], done = l.filter(i => !open(i)).sort((a, b) => (b.paid || b.x.made || '').localeCompare(a.paid || a.x.made || '')), t = sums(owed), got = sums(done.filter(i => i.paid.startsWith(year())));
-  if (!l.length && !db.draft) return go('#/new');
-  const part = (h, l) => l.length ? `<section><h2>${h}</h2><ul class="its">${l.map(row).join('')}</ul></section>` : '', dr = db.draft;
+  const dr = db.draft && (db.draft.who || db.draft.what || db.draft.raw) ? db.draft : null; if (!l.length && !dr) return go('#/new');
+  const part = (h, l) => l.length ? `<section><h2>${h}</h2><ul class="its">${l.map(row).join('')}</ul></section>` : '';
   M.innerHTML = `<div class="top"><p class="owe">${t.length ? 'They owe you' : o.length || !l.length ? 'Nothing is owed yet' : 'Everyone has paid you'}</p><p class="huge2${t.length > 1 ? ' two2' : ''}" style="--l:${Math.max(5, ...t.map(s => s.length))}">${t.length ? t.map(esc).join('<br>') : money(0, 'EUR')}</p><a class="btn" href="#/new" id="new">New invoice</a></div>
     ${dr ? `<section><h2>Not sent yet</h2><ul class="its"><li class="it"><a href="#/new"><b>${esc(dr.who || 'Someone')}</b><span>${esc(dr.what || '')}</span><em>${esc(dr.raw || '€0')}</em></a>${act('finish', 'Finish it', 'pill')}</li></ul></section>` : ''}
     ${part('Late', hot)}${part('Waiting', cold)}${part(got.length ? `Paid in ${year()} <em>${esc(got.join(' and '))}</em>` : 'Done', all ? done : done.slice(0, 4))}
@@ -54,6 +55,9 @@ M.addEventListener('input', e => { if (e.target.isContentEditable) { took(e.targ
 M.addEventListener('focusout', e => { if (e.target.isContentEditable && form) neat(e.target); });
 M.addEventListener('focusin', e => { if (e.target.dataset?.k === 'who' && e.target.isContentEditable) known(e.target); else if (!e.target.closest('.menu')) shut(); });
 payHint(M, good);
+// Paste a whole address, or the end of their email, and it lands in the right blanks
+const land = t => { const a = address(t), v = form?.v; if (!a || !blanks().some(b => b.dataset.k === 'street')) return false; Object.assign(v, { street: a.street, city: a.city }); if (a.ctax && form.them) form.them.ctax = v.ctax = a.ctax; const c = M.querySelector('[data-k=land]'); if (a.land && c && a.land !== c.value) form.picked('land', a.land); else { blanks().forEach(b => { if (v[b.dataset.k]) { fill(b, v[b.dataset.k]); took(b); } }); keep(); } const m = missing(); m ? end(m) : $('next').focus(); return true; };
+M.addEventListener('paste', e => { if (['street', 'city'].includes(e.target.dataset?.k) && land(e.clipboardData.getData('text'))) { e.preventDefault(); e.stopPropagation(); } });
 M.addEventListener('change', e => { const t = e.target; if (t.tagName !== 'SELECT' && t.type !== 'date') return; if (t.tagName === 'SELECT') grow(t); form?.picked?.(t.dataset.k, t.value); });
 document.addEventListener('keydown', e => {
   const t = e.target; if (e.key === 'Escape') { if ($('menu')) { shut(); $('verb')?.focus(); } else if (!$('them').inert) hide(); }
@@ -79,7 +83,7 @@ const compose = () => {
 };
 // What is still unknown decides the next screen, and nothing is asked twice
 const meShort = k => ['quote', 'late'].includes(k), meDone = k => !!(db.me.me && payTo(db.me.dest)) && (k === 'quote' ? mailOk(db.me.mail) : k === 'late' || !!(db.me.addr && db.me.tax && db.me.vat));
-const themDone = d => { if (meShort(d.k)) return true; const c = client(d.who); return !!(c.caddr || (c.cc && total(d) <= 250)) && (vatOf(d) !== 'rc' || isVatId(c.ctax)); };
+const themDone = d => { if (meShort(d.k)) return true; const c = client(d.who); return !!(c.caddr || total(d) <= 250) && (vatOf(d) !== 'rc' || isVatId(c.ctax)); };
 const vatOf = d => d.vat || usual(db.me.vat, db.me.mc || 'DE', client(d.who).cc || db.me.mc || 'DE'), topOf = d => (d.top || db.me.top || '1') === '1';
 const total = d => { const n = num(d.raw), r = rate(vatOf(d)); return topOf(d) && r ? Math.round(n * (100 + r)) / 100 : n; };
 const onward = () => { const d = draft(); if (!full(d.k).includes('{when}')) delete d.when; if (!meDone(d.k)) return go('#/you'); if (!themDone(d)) return go('#/them'); if (d.k === 'late') return make(); go('#/check'); };
@@ -91,19 +95,19 @@ const you = () => {
   const f = { v, k, pick: { land: pick('land', lands(), mc, 'Country'), vat: pick('vat', vats(mc), vat, 'VAT') }, picked: (n, q) => { if (n === 'vat') vat = q; if (n === 'land') { mc = q; vat = vats(mc)[0][0]; Object.assign(m, { mc }); you2(); } },
     next: () => { Object.assign(m, { me: v.me, dest: tidy('dest', v.dest) }, short ? {} : { addr: addr(v), tax: v.tax, mc, vat }, v.mail ? { mail: v.mail } : {}); if (d) { delete d.me; delete d.dest; } keep(); d?.step ? onward() : go('#/'); } };
   const you2 = () => { Object.assign(m, { me: v.me, dest: v.dest, addr: addr(v), tax: v.tax }); you(); };
-  sentence(short ? `I am {me}. | Pay me at {dest}.${k === 'quote' ? ' | Say yes to {mail}.' : ''}` : 'I am {me}, | at {street}, | {city}, | {land}. | My tax number is {tax} | and I {vat}. | Pay me at {dest}.', f, d?.step ? 'Next' : 'Save');
+  sentence(short ? `I am {me}. | Pay me at {dest}.${k === 'quote' ? ' | Say yes to {mail}.' : ''}` : 'I am {me}, | at {street}, | {city}, | {land}. | My tax number is {tax} | and I {vat}. | Pay me at {dest}.', f, d?.step ? 'Next' : 'Save', d?.step && !short ? act('bare', 'Send it without an invoice') : '');
 };
 const them = () => {
   const d = draft(), c = client(d.who), v = { ...cut(c.caddr), ctax: c.ctax || '' }; let cc = c.cc || db.me.mc || 'DE'; c.cc ||= cc; const rc = vatOf(d) === 'rc';
-  const f = { v, k: d.k, pick: { land: pick('land', lands(), cc, 'Country') }, picked: (_, q) => { Object.assign(c, { cc: q, caddr: addr(v) }); delete d.vat; keep(); them(); }, next: () => { Object.assign(c, { caddr: addr(v), cc }, rc ? { ctax: v.ctax } : {}); keep(); onward(); } };
-  sentence(`${d.who.replace(/[{}|]/g, '')} | is at {street}, | {city}, | {land}.${rc ? ' | Their VAT ID is {ctax}.' : ''}`, f, 'Next', act('words', 'Back'));
+  const f = { v, k: d.k, them: c, pick: { land: pick('land', lands(), cc, 'Country') }, picked: (_, q) => { Object.assign(c, { cc: q, caddr: addr(v) }); delete d.vat; keep(); them(); }, next: () => { Object.assign(c, { caddr: addr(v), cc }, rc ? { ctax: v.ctax } : {}); keep(); onward(); } };
+  sentence(`${d.who.replace(/[{}|]/g, '')} | is at {street}, | {city}, | {land}.${rc ? ' | Their VAT ID is {ctax}.' : ''}`, f, 'Next', act('words', 'Back') + act('paste', 'Paste their address') + (isQuote(d) ? '' : act('bare', 'Send it without an invoice')));
 };
 
 // ---------- check it, then send it ----------
-const build = (d, no = '') => {
-  const c = client(d.who), m = db.me, x = { k: d.k, who: d.who, me: m.me, what: d.what, dest: m.dest, amt: money(meShort(d.k) && d.k === 'late' ? num(d.raw) : total(d), cur(d.raw)), made: today(), mc: m.mc || 'DE', cc: c.cc || m.mc || 'DE' }, l = d.lang ?? c.lang ?? m.lang; if (l) x.lang = l;
+const build = (d, no = '', bare = 0) => {
+  const c = client(d.who), m = db.me, x = { k: d.k, who: d.who, me: m.me, what: d.what, dest: m.dest, amt: money(bare || d.k === 'late' ? num(d.raw) : total(d), cur(d.raw)), made: today(), mc: m.mc || 'DE', cc: c.cc || m.mc || 'DE' }, l = d.lang ?? c.lang ?? m.lang; if (l) x.lang = l;
   for (const f of ['when', 'time']) if (full(d.k).includes(`{${f}}`) && d[f]) x[f] = d[f]; if (['owes', 'more', 'late'].includes(d.k)) x.due = iso(date(d.when, d.k === 'late'));
-  if (d.k === 'late') return x; Object.assign(x, { vat: vatOf(d), addr: m.addr || '', tax: m.tax || '', caddr: c.caddr || '' }); if (c.ctax && x.vat === 'rc') x.ctax = c.ctax;
+  if (bare) { delete x.lang; delete x.mc; delete x.cc; } if (bare || d.k === 'late') return x; Object.assign(x, { vat: vatOf(d), addr: m.addr || '', tax: m.tax || '', caddr: c.caddr || '' }); if (c.ctax && x.vat === 'rc') x.ctax = c.ctax;
   if (isQuote(x)) x.mail = m.mail; else { if (no) x.no = no; if (d.done || !['half', 'idea', 'rush'].includes(d.k)) x.done = d.done || today(); } return x;
 };
 const sheet = x => {
@@ -119,9 +123,10 @@ const check = () => {
 };
 // Sending gives it a number and locks it. After that only a cancellation can change it
 let busy = 0;
-const make = () => {
-  if (busy) return; const d = draft(), late = d.k === 'late', x = build(d, late || isQuote(d) ? '' : number()), i = { id: newId(), x, paid: '', ev: [] };
-  const from = d.from && find(d.from); if (from) from.ok = today();
+// A message without an invoice skips all of that, and the invoice can still follow
+const make = (_, bare = 0) => {
+  if (busy) return; const d = draft(), late = d.k === 'late', x = build(d, late || bare || isQuote(d) ? '' : number(), bare), i = { id: newId(), x, paid: '', ev: [] };
+  const from = d.from && find(d.from); if (from && isQuote(from.x)) from.ok = today(); else if (from && !from.x.no) { i.paid = from.paid; i.ev = from.ev || []; db.list.splice(db.list.indexOf(from), 1); }
   db.list.unshift(i); db.draft = null; keep(); navigator.storage?.persist?.(); history.replaceState(null, '', '#/i/' + i.id); route(); show(i, late ? 'late' : 'send', $('send'));
 };
 
@@ -141,7 +146,7 @@ const show = (i, mode, from) => {
 const shareable = () => { try { return navigator.canShare({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] }); } catch { return false; } };
 const up = () => { document.body.classList.add('sent'); $('them').inert = false; $('mine').inert = true; $('them').scrollTop = 0; enter($('you')); $('back').focus({ preventScroll: true }); };
 const hide = () => { document.body.classList.remove('sent'); $('them').inert = true; $('mine').inert = false; const w = cur_?.mode === 'win'; cur_ = null; w ? go('#/') : route(); scrollTo(0, 0); M.focus({ preventScroll: true }); }; $('back').onclick = hide;
-const letter = (x, late) => late ? nudge({ ...x, when: say(dueDay(x)) }, daysLate(x), link(x)) : ({ subject: x.c ? `Cancelled: invoice ${x.ref}` : isQuote(x) ? `Quote: ${x.what}` : `Invoice${x.no ? ' ' + x.no : ''}: ${x.what}`,
+const letter = (x, late) => late ? nudge({ ...x, when: say(dueDay(x)) }, daysLate(x), link(x)) : ({ subject: x.c ? `Cancelled: invoice ${x.ref}` : isQuote(x) ? `Quote: ${x.what}` : x.no ? `Invoice ${x.no}: ${x.what}` : `Payment for ${x.what}`,
   body: x.c ? `Hey ${x.who},\n\nplease forget invoice ${x.ref}. It is cancelled, and this is the paper for it:\n${link(x)}\n\n${x.me}` : `${plain(x.k, x).replace(/ Send it to.*/, '').replace(/^(Hey .*?,) (I am|It is me again,)/, '$1\n\n$2')}\n\n${isQuote(x) ? 'Say yes here:' : 'Pay me here:'}\n${link(x)}\n\n${x.me}` });
 const happened = (i, t) => { i.ev ||= []; if (!i.ev.some(e => e.t === t && e.d === today())) { i.ev.push({ t, d: today() }); keep(); } };
 const bytes = async i => { if (!await canPdf(i.x)) { window.open('/paper/#' + pack(i.x), '_blank'); return null; } return pdf(i.x); };
@@ -149,7 +154,7 @@ const file = async i => { try { const b = await bytes(i); if (b) download(fileNa
 $('acts').onclick = async e => {
   const a = e.target.closest('[data-a]')?.dataset.a; if (!a || !cur_) return; const { i, x, mode } = cur_, kind = mode === 'late' ? 'rem' : 'sent';
   if (a === 'copy' && await copy(link(x))) { happened(i, kind); toast('Copied. Now send it.'); }
-  if (a === 'text') { const l = letter(x, mode === 'late'); if (await copy(l.body)) { happened(i, kind); toast('Copied. Paste it into an email.'); } }
+  if (a === 'text') { const l = letter(x, mode === 'late'); if (await copy(l.body, rich(l.body, link(x)))) { happened(i, kind); toast('Copied. Paste it into an email.'); } }
   if (a === 'email') { const l = letter(x, mode === 'late'), has = i.x.no && ready(i.x) && mode !== 'late' && await file(i); happened(i, kind); if (has) toast('The invoice is in your downloads. Drop it into the email.'); location.href = `mailto:${encodeURIComponent(client(x.who).mail || '')}?subject=${encodeURIComponent(l.subject)}&body=${encodeURIComponent(l.body)}`; }
   if (a === 'share') { const l = letter(x, mode === 'late'), b = await bytes(i); if (b) navigator.share({ title: l.subject, text: l.body, files: [new File([b], fileName(i.x, i.x.who), { type: 'application/pdf' })] }).then(() => happened(i, kind)).catch(() => {}); }
   if (a === 'file') file(i);
@@ -162,17 +167,26 @@ const one = id => {
   const ev = [...(x.k === 'late' ? [] : [['Written', x.made]]), ...(i.ev || []).map(e => [e.t === 'rem' ? 'Reminded' : 'Sent', e.d])], line = [...ev.map(([t, d]) => [d, t, say(date(d, true)), 'on']), ...(q || i.void ? [] : [[iso(dueDay(x)), 'Due', say(dueDay(x)), late >= 0 || i.paid ? 'on' : '']])].sort((a, b) => a[0].localeCompare(b[0])); if (i.paid) line.push(['', 'Paid', say(date(i.paid, true)), 'on']); else if (o && !q) line.push(late > 0 ? ['', `${days(late)} late`, 'today', 'now'] : ['', 'Paid', '', '']); if (i.void) line.push(['', 'Cancelled', say(date(cx?.x.made || today(), true)), 'on']); if (q && o) line.push(['', 'They say yes', '', '']);
   const h = i.void ? `<span>${esc(x.who)}</span> owes you nothing. This one is cancelled.` : i.paid ? `<span>${esc(x.who)}</span> paid you ${esc(amtOf(x))}.` : q ? `<span>${esc(x.who)}</span> would owe you ${esc(amtOf(x))}.` : `<span>${esc(x.who)}</span> owes you ${esc(amtOf(x))}.`;
   const first = i.void ? act('cfile', 'Send the cancellation', 'btn') : i.paid ? (x.k === 'half' && !db.list.some(j => j.x.who === x.who && j.x.what === 'the rest of ' + x.what) ? act('rest', 'Bill the other half', 'btn') : act('again', 'Bill them again', 'btn')) : i.ok ? act('again', 'Bill them again', 'btn') : q ? act('bill', 'They said yes', 'btn') : act('paid', 'They paid', 'btn');
-  const more = [o && !q && act('rem', late < 0 ? 'Remind them early' : 'Remind them'), o && x.k !== 'late' && act('send', 'Send it again'), x.no && ready(x) && act('file', 'Save the invoice'), o && !q && daysLate(x) < 82 && act('cal', 'Put reminders in my calendar'), i.paid && act('unpaid', 'Not paid after all'), !i.void && !i.paid && x.no && act('fix', 'Fix a mistake'), !x.no && act('del', 'Delete it')].filter(Boolean).join('');
+  const more = [!x.no && !q && x.k !== 'late' && act('inv', 'Make the invoice'), o && !q && act('rem', late < 0 ? 'Remind them early' : 'Remind them'), o && x.k !== 'late' && act('send', 'Send it again'), x.no && ready(x) && act('file', 'Save the invoice'), o && !q && daysLate(x) < 82 && act('cal', 'Put reminders in my calendar'), i.paid && act('unpaid', 'Not paid after all'), !i.void && !i.paid && x.no && act('fix', 'Fix a mistake'), act('del', 'Delete it')].filter(Boolean).join('');
   form = null; M.innerHTML = `<div class="one"><div class="side"><div class="hold"><h2>${h}</h2>${first}<p class="more">${more}</p></div></div><div class="panel pale"><ol class="line">${line.map(l => step(l[1], l[2], l[3])).join('')}</ol>${x.addr ? sheet(x) : `<p class="bigm">${esc(plain(x.k, x).replace(/ Send it to.*/, ''))}</p>`}</div></div>`; hold();
 };
 const hold = () => { const h = M.querySelector('.hold'); h && h.style.setProperty('--h', h.offsetHeight + 'px'); };
 const again = (x, o = {}) => { db.draft = { k: x.k === 'late' ? 'owes' : x.k, who: x.who, what: x.what, raw: x.amt, top: '0', ...(x.time ? { time: x.time } : {}), ...o }; keep(); };
 const doing = {
+  bare: () => { const f = form, d = draft(); if ('me' in f.v) { blanks().forEach(neat); const m = blanks().find(b => ['me', 'dest'].includes(b.dataset.k) && !good(b)); if (m) return nope(m, why(m)); Object.assign(db.me, { me: f.v.me, dest: tidy('dest', f.v.dest) }); delete d.me; delete d.dest; } make(0, 1); },
+  paste: async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!land(t)) toast('Copy their address or email signature first.'); },
+  inv: i => { again(i.x, { when: i.x.when || '', from: i.id, step: '1' }); onward(); },
   rem: (i, b) => show(i, 'late', b), send: (i, b) => show(i, 'send', b), file: i => file(i), cal: i => { const x = reminder(i.x), c = ics(i.id, x, dueDay(i.x), link(x)); if (!c) return; download(`Reminders ${i.x.who}`.replace(/[\\/:*?"<>|]+/g, ' ') + '.ics', c.text, 'text/calendar'); toast(`Open the file to add ${c.n} date${c.n > 1 ? 's' : ''} to your calendar.`); }, cfile: (i, b) => { const c = find(i.void); c && show(c, 'send', b); },
   paid: (i, b) => { i.paid = today(); keep(); win(i, b); }, unpaid: i => { i.paid = ''; keep(); one(i.id); },
   bill: i => { again(i.x, { k: 'owes', when: '14', vat: i.x.vat || '', from: i.id }); go('#/new'); }, rest: i => { again(i.x, { k: 'owes', raw: amtOf(i.x), what: 'the rest of ' + i.x.what, when: '14' }); go('#/new'); }, again: i => { db.draft = { k: 'owes', who: i.x.who }; keep(); go('#/new'); },
   fix: i => { if (!confirm(`An invoice you have sent cannot be changed. This cancels ${i.x.no} with its own paper and opens a new invoice with the same words. Go ahead?`)) return; const x = { ...i.x, c: '1', ref: i.x.no, rd: i.x.made, no: number(), made: today() }, c = { id: newId(), x, paid: '', ev: [] }; i.void = c.id; db.list.unshift(c); again(i.x, { when: i.x.when || '', done: i.x.done || '', vat: i.x.vat || '' }); go('#/new'); toast(`${i.x.no} is cancelled. Send them the cancellation from its page.`); },
-  del: i => { if (!confirm(`Delete this one for ${i.x.who}? This cannot be undone.`)) return; db.list.splice(db.list.indexOf(i), 1); keep(); go('#/'); },
+  del: i => {
+    const { no, made } = i.x, sent = !!i.ev?.length, tail = no && sent && !i.void ? ' You already sent it, so your books should keep a copy. To correct or cancel it, press Fix a mistake instead.' : '';
+    if (!confirm(`Delete ${no ? 'invoice ' + no : 'this one'} for ${i.x.who}${i.void ? ' and its cancellation' : ''}? This cannot be undone.${tail}`)) return;
+    db.list = db.list.filter(j => j !== i && j.id !== i.void); if (db.draft?.from === i.id) delete db.draft.from;
+    const y = no?.slice(0, 4), n = +no?.slice(5); if (no && !sent && !i.void && made?.startsWith(y) && db.last[y] === n) db.last[y] = n - 1; // nobody has seen this number, so the next invoice can have it
+    keep(); go('#/'); toast('Deleted.');
+  },
   finish: () => go(db.draft.step ? '#/check' : '#/new'), words: () => go('#/new'), who: () => go('#/them'), me: () => go('#/you'), scrap: () => { db.draft = { k: 'owes' }; keep(); compose(); }, all: () => { all = 1; home(); },
   save: () => download(`exposure-backup-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'), load: () => $('file').click(), year: () => pack_(),
   app: async () => { const how = await install(); if (how) toast(apart && db.list.length ? 'Save a backup first, the app starts empty. ' + how : how); },
@@ -185,7 +199,7 @@ const pack_ = async () => {
   const l = db.list.filter(i => i.x.no && i.x.made?.startsWith(year())).sort((a, b) => a.x.no.localeCompare(b.x.no)); if (!l.length) return toast(`There are no invoices from ${year()} yet.`);
   const cell = v => { v = String(v ?? ''); if (/^[=+@\t-]/.test(v) && !/^-?\d[\d,]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }, n = v => v.toFixed(2).replace('.', ',');
   const rows = [['Number', 'Date', 'Work done', 'Client', 'For', 'Before VAT', 'VAT %', 'VAT', 'Total', 'Currency', 'Paid on', 'Cancels'], ...l.map(({ x, paid }) => { const v = invoice(x), s = x.c ? -1 : 1; return [x.no, x.made, x.done, x.who, v.what, n(s * v.n.net), v.rate, n(s * v.n.tax), n(s * v.n.total), v.cur, paid, x.c ? x.ref : '']; })];
-  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js?v=f87816a3c6'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
+  try { const files = [[`Exposure ${year()}.csv`, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n')]]; let miss = 0; for (const { x } of l) if (await canPdf(x)) files.push([fileName(x, x.who), await pdf(x)]); else miss++; const { zip } = await import('/zip.js?v=28a6e27a9b'); download(`Exposure ${year()}.zip`, zip(files), 'application/zip'); if (miss) toast(`${miss} could not be saved as a PDF. Open and print them instead.`); } catch { toast('That did not work. Try again when you are online.'); }
 };
 
 // ---------- which screen ----------

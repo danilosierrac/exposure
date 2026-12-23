@@ -34,3 +34,10 @@ test('every script and style carries the current version', async () => { const {
 test('everything the pages need works offline', () => {
   const pub = new URL('../', import.meta.url), sw = fs.readFileSync(new URL('sw.js', pub), 'utf8'), miss = fs.readdirSync(pub).filter(f => /\.(js|css)$/.test(f) && !['sw.js', 'old.js'].includes(f) && !sw.includes(`'/${f}?v=`)); assert.deepEqual(miss, []);
 });
+test('short links stay readable for good', () => {
+  const m = { k: 'owes', who: 'Greta', me: 'Kim Example', amt: '€1,500', what: 'a website', when: '15 January', dest: 'DE89 3704 0044 0532 0130 00', made: '2026-12-23', due: '2027-01-15' }, i = { ...m, no: '2026-001', done: '2026-12-23', addr: 'Sonnenallee 11\n12045 Berlin', tax: '12 345 678 901', caddr: 'Karl-Marx-Strasse 23\n12045 Berlin', vat: 'small', mc: 'DE', cc: 'DE' };
+  // these two were made in December 2026. If this fails, links people have already sent would stop working
+  for (const [x, t] of [[m, '16WBiya8ShZR4BtLJwgEoBaVoxYOzQwz8KLUxpkpLzqmI1jGtY2pOMqRjFmZmpa7MzMzn3A'], [i, '1pXBiya8ShZR4BtLJwgEoBaVoxYOzQwz8KLUxpkpLzqmI1jGtY2pOMqRjFmY7eZJqWu3mMs9f-PwwQCO5SNynGttpAvg59pT3Stt3xneoyZRC-BzUwvJ3NZK8JzjudDcpxrbaQL4Of7g']]) { assert.equal(c.pack(x), t); assert.deepEqual(c.unpack(t), x); assert.equal(c.unpack(t.slice(0, -5)), null); assert.deepEqual(c.unpack(Buffer.from(JSON.stringify(x)).toString('base64url')), x, 'the long links from before'); }
+});
+test('a pasted address finds its blanks', () => { assert.deepEqual(c.address('Greta GmbH\nKarl-Marx-Str. 23\n12045 Berlin\nDeutschland\nUSt-IdNr.: DE123456789'), { street: 'Karl-Marx-Str. 23', city: '12045 Berlin', land: 'DE', ctax: 'DE123456789' }); assert.deepEqual(c.address('10 Downing Street, London, SW1A 2AA'), { street: '10 Downing Street', city: 'London SW1A 2AA' }); assert.equal(c.address('Sonnenallee 1'), null); });
+test('the link sits behind the words', () => { const u = 'https://a.b/pay/#1x'; assert.match(c.rich(c.nudge({ ...X, no: '' }, 3, u).body, u), /<br><a href="https:\/\/a\.b\/pay\/#1x">Pay me here<\/a><br>/); });

@@ -1,7 +1,7 @@
 // What the person who owes money sees. The whole message comes out of the link.
-import { full, unpack, unpackOld, payTo, payUrl, invoice, money, esc, T, pack } from './core.js?v=f87816a3c6';
-import { pdf, canPdf, fileName } from './pdf.js?v=f87816a3c6';
-import { $, write, enter, rain, dots, copy, toast, download } from './view.js?v=f87816a3c6';
+import { full, unpack, unpackOld, payTo, payUrl, invoice, money, esc, T, pack } from './core.js?v=28a6e27a9b';
+import { pdf, canPdf, fileName } from './pdf.js?v=28a6e27a9b';
+import { $, write, enter, rain, dots, copy, toast, download } from './view.js?v=28a6e27a9b';
 
 const line = (text, val, tail) => write($('you'), 'owes', text, val, tail);
 const broken = () => { line('This link is broken. | Ask for a new one.', () => ''); $('note').textContent = 'Part of it probably got lost on the way.'; };

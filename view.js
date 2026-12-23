@@ -1,5 +1,5 @@
 // Draws a message. Every blank ends its line, so typing never moves another word.
-import { T, esc } from './core.js?v=f87816a3c6';
+import { T, esc } from './core.js?v=28a6e27a9b';
 export const $ = i => document.getElementById(i);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = t => new Promise(r => setTimeout(r, t));
@@ -26,7 +26,7 @@ export const rain = r => {
   }
 };
 export const toast = t => { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 3200); };
-export const copy = async t => { try { await navigator.clipboard.writeText(t); return true; } catch { prompt('Copy this', t); return false; } };
+export const copy = async (t, html) => { try { if (html && navigator.clipboard.write && window.ClipboardItem) try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); return true; } catch {} await navigator.clipboard.writeText(t); return true; } catch { prompt('Copy this', t); return false; } };
 export const download = (name, data, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
 
 // ---------- blanks you can type in ----------
