@@ -36,7 +36,7 @@
 .tagx{font-weight:700;font-size:clamp(16px,1.3vw,26px);letter-spacing:-.02em;background:#ffe3e9;color:var(--p);border-radius:9em;padding:.25em .8em}
 #list .links{gap:0 20px;font-size:clamp(16px,1.15vw,24px)}
 /* the end */
-.fin{margin-top:26svh}.fin .cover{z-index:1}#due2,#paid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:min(23vw,44svh);line-height:1;letter-spacing:-.066em}#paid{font-size:min(31vw,56svh);opacity:0}.fin.done #paid{opacity:1}
+.fin{margin-top:26svh}.fin .cover{z-index:1}#due2,#paid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:min(23vw,44svh);line-height:1;letter-spacing:-.066em}#due2{font-size:min(13.6vw,40svh);word-spacing:.05em}#paid{font-size:min(31vw,56svh);opacity:0}.fin.done #paid{opacity:1}
 #base2{position:absolute;inset:auto 0 12px;justify-content:center;visibility:hidden}.fin.done #base2{visibility:visible}
 .end{padding-inline:var(--g)}
 @media(max-width:1000px){.tool .ok{font-size:.62em;margin:.5em 0 0}}
@@ -82,3 +82,4 @@
 .tool .bar,.cover .bar{padding-right:calc(var(--g) + clamp(134px,11.2vw,214px) + clamp(18px,2vw,40px))}.sent .get{opacity:0;pointer-events:none;visibility:hidden}
 @media(max-width:600px){.get{--cta:112px}.gb{height:44px;margin-top:4px;font-size:16px}.tool .bar,.cover .bar{padding-right:calc(var(--g) + 126px)}.tool .bar a.lk{display:none}}
 @media(max-width:1500px){body:not(.tl):not(.sent) .toast{bottom:96px}}@media(max-width:600px){body:not(.tl):not(.sent) .toast{bottom:78px}}
+@media(max-width:1020px){#base2{bottom:84px}}

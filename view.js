@@ -1,5 +1,5 @@
 // Draws a message. Every blank ends its line, so typing never moves another word.
-import { T, esc } from './core.js?v=24fa61926a';
+import { T, esc } from './core.js?v=f87816a3c6';
 export const $ = i => document.getElementById(i);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = t => new Promise(r => setTimeout(r, t));

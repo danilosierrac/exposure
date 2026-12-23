@@ -1,7 +1,7 @@
 // The app. What you type stays in this browser, see store.js
-import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=24fa61926a';
-import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=24fa61926a';
-import { db, read, load, save } from '/store.js?v=24fa61926a';
+import { T, LATE, full, lateWords, nudge, num, cur, money, iso, plus, say, date, payTo, tidy as tidyAs, invoice, esc } from '/core.js?v=f87816a3c6';
+import { $, calm, wait, dots, write, enter, rain, toast, payHint, copy, edit, fill, end, nope, inApp, install } from '/view.js?v=f87816a3c6';
+import { db, read, load, save } from '/store.js?v=f87816a3c6';
 
 const KA = Object.keys(T), K = KA.slice(0, 5), today = () => iso(new Date());
 const L={who:'Who owes me',amt:'Amount',what:'Work',when:'Date',time:'How long'},P={who:'“client”',amt:'€ amount',what:'the work',when:'date',time:'how long',me:'my name',dest:'PayPal or IBAN',mail:'their email',addr:'Your address',tax:'Your tax number',caddr:'Their address'};
@@ -188,13 +188,13 @@ const curtain = () => {
   c.style.visibility = p >= 1 ? 'hidden' : ''; c.inert = p > .3; document.body.classList.toggle('open', p < 1);
   shape(c, box, t, W, H); follow($('huge'), box, t, W, H, box.h / $('huge').offsetHeight); $('huge').style.opacity = 1 - clamp((t - .72) / .2); $('sub').style.opacity = 1 - clamp(p / .14);
   const q = clamp((t - .8) / .2); c.style.backgroundColor = `rgb(255 ${mix(45, 227, q)} ${mix(85, 233, q)})`;
-  const f = clamp((through($('fin')) - .08) / .7), g = soft(f), a = $('due2'), k = W < 901 ? .62 : .3, h = a.offsetHeight * k * 1.3, w = a.offsetWidth * k + h * .62, b2 = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+  const f = clamp((through($('fin')) - .08) / .7), g = soft(f), a = $('due2'), k = W < 901 ? .62 : .42, h = a.offsetHeight * k * 1.3, w = a.offsetWidth * k + h * .62, b2 = { x: (W - w) / 2, y: (H - h) / 2, w, h };
   shape($('grow'), b2, 1 - g, W, H); a.style.transform = `translate(-50%,-50%) scale(${mix(k, 1, g)})`; const on = f > .82; a.style.opacity = on ? 0 : 1; $('fin').classList.toggle('done', on);
   if (on && !rained) { rained = 1; rain({ x: W / 2, y: H * .6, width: 0 }); } if (f < .4) rained = 0;
 };
 let rained = 1, tick = 0; const onScroll = () => { tick = 0; curtain(); step(); };
 addEventListener('scroll', () => { tick ||= requestAnimationFrame(onScroll); }, { passive: true });
-let drawn; const retell = () => { const o = story(); book(); lateness(); $('due2').textContent = o.amt; clearTimeout(drawn); drawn = setTimeout(() => { Object.assign(s.pf, { amt: o.amt, what: o.what, when: say(plus(-30)).split(' ').pop() }); poster(); }, 250); curtain(); };
+let drawn; const retell = () => { const o = story(); book(); lateness(); clearTimeout(drawn); drawn = setTimeout(() => { Object.assign(s.pf, { amt: o.amt, what: o.what, when: say(plus(-30)).split(' ').pop() }); poster(); }, 250); curtain(); };
 // The still side is centred on the screen and travels from the top edge of its block to the bottom edge
 { const o = new ResizeObserver(l => l.forEach(({ target: t }) => t.style.setProperty('--h', t.offsetHeight + 'px'))); document.querySelectorAll('.hold').forEach(e => o.observe(e)); }
 // One sticker lands by itself, so it is clear they move

@@ -1,5 +1,5 @@
 // The part of an e-invoice that software reads: EN 16931, written as Cross Industry Invoice. ZUGFeRD and Factur-X put it inside the PDF
-import { invoice, missing, payTo, date, iso, isVatId } from './core.js?v=24fa61926a';
+import { invoice, missing, payTo, date, iso, isVatId } from './core.js?v=f87816a3c6';
 
 const e = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const t = (n, v, a = '') => v === '' || v == null ? '' : `<${n}${a}>${v}</${n}>`, r = (n, v, a) => t('ram:' + n, v, a), m = n => n.toFixed(2);
